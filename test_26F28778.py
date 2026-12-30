@@ -1,38 +1,48 @@
-# File name: 26F28778.py
-# Version: v1.0.0 (Baseline - BR-02 Priority Queue Assignment)
-# Student: Nasser Said Alhajri (26F28778)
+﻿import pytest
+from importlib import import_module
 
-def process_patient_queue(patients, max_slots):
-    """
-    Assigns patients to clinic slots based on urgency:
-    1 = Emergency, 2 = Urgent, 3 = Regular.
-    """
-    admitted = []
-    waitlist = []
-    slots_used = 0
+mod = import_module("26F28778")
+process_patient_queue = mod.process_patient_queue
 
-    if not patients:                                # Node 2
-        return {"admitted": admitted, "waitlist": waitlist}  # Node 3
+def test_p1_empty_patients():
+    res = process_patient_queue([], 2)
+    assert res["admitted"] == []
+    assert res["waitlist"] == []
+    assert res["warnings"] == []
 
-    for patient in patients:                        # Node 5 (after init Node 4)
-        urgency = patient.get("urgency", 3)         # Node 6
+def test_p3_emergency_priority():
+    res = process_patient_queue([{"name": "Sara", "urgency": 1}], 1)
+    assert res["admitted"] == ["Sara"]
+    assert res["waitlist"] == []
 
-        if urgency == 1:                            # Node 7 (Emergency)
-            admitted.insert(0, patient["name"])     # Node 8
-            slots_used += 1
-        elif slots_used < max_slots:                # Node 9
-            admitted.append(patient["name"])        # Node 10
-            slots_used += 1
-        else:
-            waitlist.append(patient["name"])        # Node 11
+def test_p4_regular_admitted():
+    res = process_patient_queue([{"name": "Ali", "urgency": 3}], 1)
+    assert res["admitted"] == ["Ali"]
+    assert res["waitlist"] == []
 
-    return {"admitted": admitted, "waitlist": waitlist}      # Node 12
+def test_p5_overflow_waitlist():
+    res = process_patient_queue([{"name": "Omar", "urgency": 2}], 0)
+    assert res["admitted"] == []
+    assert res["waitlist"] == ["Omar"]
 
-
-if __name__ == "__main__":
-    sample_patients = [
+def test_tc_queue_004_mixed_queue():
+    patients = [
         {"name": "Ali", "urgency": 3},
         {"name": "Sara", "urgency": 1},
         {"name": "Omar", "urgency": 2},
     ]
-    print("v1.0.0 Output:", process_patient_queue(sample_patients, 2))
+    res = process_patient_queue(patients, 2)
+    assert res["admitted"] == ["Sara", "Ali"]
+    assert res["waitlist"] == ["Omar"]
+
+def test_iss1_emergency_capacity_warning():
+    patients = [
+        {"name": "Ali", "urgency": 3},
+        {"name": "Sara", "urgency": 1},
+    ]
+    res = process_patient_queue(patients, 1)
+    assert len(res["warnings"]) == 1
+
+def test_iss2_invalid_urgency_raises_value_error():
+    with pytest.raises(ValueError):
+        process_patient_queue([{"name": "Test", "urgency": 5}], 2)
