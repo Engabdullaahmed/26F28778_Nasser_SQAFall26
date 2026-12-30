@@ -1,38 +1,33 @@
-# File name: 26F28778.py
-# Version: v1.0.0 (Baseline - BR-02 Priority Queue Assignment)
+﻿# File name: 26F28778.py
+# Version: v1.1.0 (CR-01: Urgency validation & emergency capacity overflow alert)
 # Student: Nasser Said Alhajri (26F28778)
 
 def process_patient_queue(patients, max_slots):
-    """
-    Assigns patients to clinic slots based on urgency:
-    1 = Emergency, 2 = Urgent, 3 = Regular.
-    """
+    if max_slots < 0:
+        raise ValueError("max_slots cannot be negative")
+
     admitted = []
     waitlist = []
+    warnings = []
     slots_used = 0
 
-    if not patients:                                # Node 2
-        return {"admitted": admitted, "waitlist": waitlist}  # Node 3
+    if not patients:
+        return {"admitted": admitted, "waitlist": waitlist, "warnings": warnings}
 
-    for patient in patients:                        # Node 5 (after init Node 4)
-        urgency = patient.get("urgency", 3)         # Node 6
+    for patient in patients:
+        urgency = patient.get("urgency", 3)
+        if urgency not in {1, 2, 3}:
+            raise ValueError(f"Invalid urgency level {urgency} for patient {patient.get('name')}")
 
-        if urgency == 1:                            # Node 7 (Emergency)
-            admitted.insert(0, patient["name"])     # Node 8
+        if urgency == 1:
+            admitted.insert(0, patient["name"])
             slots_used += 1
-        elif slots_used < max_slots:                # Node 9
-            admitted.append(patient["name"])        # Node 10
+            if slots_used > max_slots:
+                warnings.append(f"Capacity exceeded by emergency patient: {patient['name']}")
+        elif slots_used < max_slots:
+            admitted.append(patient["name"])
             slots_used += 1
         else:
-            waitlist.append(patient["name"])        # Node 11
+            waitlist.append(patient["name"])
 
-    return {"admitted": admitted, "waitlist": waitlist}      # Node 12
-
-
-if __name__ == "__main__":
-    sample_patients = [
-        {"name": "Ali", "urgency": 3},
-        {"name": "Sara", "urgency": 1},
-        {"name": "Omar", "urgency": 2},
-    ]
-    print("v1.0.0 Output:", process_patient_queue(sample_patients, 2))
+    return {"admitted": admitted, "waitlist": waitlist, "warnings": warnings}
